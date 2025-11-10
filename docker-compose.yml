@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: booking_user
+      POSTGRES_PASSWORD: booking_pass
+      POSTGRES_DB: booking_db
+
+  booking-service:
+    build:
+      context: ./services/booking-service
+    environment:
+      DB_USER: booking_user
+      DB_PASS: booking_pass
+      DB_HOST: postgres
+      DB_NAME: booking_db
+    depends_on:
+      - postgres
+    ports:
+      - "8001:8000"
+
+  payment-service:
+    build:
+      context: ./services/payment-service
+    environment:
+      - FAIL_RATE=0.15
+    depends_on:
+      - booking-service
+    ports:
+      - "8002:8000"
+
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+    environment:
+      BOOKING_URL: http://booking-service:8000
+      PAYMENT_URL: http://payment-service:8000
+    depends_on:
+      - booking-service
+      - payment-service
+    ports:
+      - "8000:8000"

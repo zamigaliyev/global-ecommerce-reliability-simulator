@@ -1,0 +1,18 @@
+groups:
+  - name: api-gateway-alerts
+    rules:
+      - alert: HighErrorRateBookAndPay
+        expr: |
+          (
+            1 - (
+              sum(rate(api_gateway_requests_total{endpoint="/book-and-pay",status="200"}[5m]))
+              /
+              sum(rate(api_gateway_requests_total{endpoint="/book-and-pay"}[5m]))
+            )
+          ) > 0.05
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: "High error rate on /book-and-pay"
+          description: "More than 5% of requests are failing in the last 10m."
